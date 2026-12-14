@@ -493,8 +493,9 @@ finding. The accepted records:
   bound outside the deadline, a run the deadline cut short — is still a finding, and so is
   a change that drops `skills/watch-prs/scripts/test-hooks.sh` from the suite or stops
   either CI job from running it. The cost accepted there is a disclosure, not a wasted
-  round: a secret the cold reviewer reaches through a copy, a link, an ignored file or a
-  project's own `open:` line enters its transcript.
+  round: a secret the cold reviewer reaches through a copy, a link, an ignored file, the
+  answer of a code graph its caller names, or a project's own `open:` line enters its
+  transcript.
 
 - `docs/decisions/2026-09-07-pre-push-checks-the-tree.md`: the pre-push hook checks the
   working tree, not the commit a push sends. Three things are accepted there: a tree that
