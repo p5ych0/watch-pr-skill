@@ -249,9 +249,11 @@ jobs:
           grep -q '^#define PATCHLEVEL 57$' patchlevel.h || {
             echo "::error::patchlevel.h is not at 57 after applying the series"; exit 1; }
           # 3.2 predates the compilers on this runner; these two keep it building
-          # without changing what the shell accepts.
+          # without changing what the shell accepts. The build-host tools, such as
+          # `mkbuiltins`, compile with CFLAGS_FOR_BUILD, so they need the flags too.
           ./configure --prefix="$HOME/bash32" --without-bash-malloc \
-            CFLAGS="-O2 -std=gnu89 -Wno-implicit-function-declaration"
+            CFLAGS="-O2 -std=gnu89 -Wno-implicit-function-declaration" \
+            CFLAGS_FOR_BUILD="-O2 -std=gnu89 -Wno-implicit-function-declaration"
           make -j"$(nproc)" && make install
 
       # ON PATH, NOT JUST AS THE OUTER INTERPRETER. The suite runs helpers with
