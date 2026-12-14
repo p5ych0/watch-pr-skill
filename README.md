@@ -605,7 +605,7 @@ loop.
 | The pick for a medium pass: the session's model at `high` | more turns and tokens than `medium` | a medium pass that needed a large one's thought |
 | The pick for a large pass: the session's model at `xhigh` | the most of the three picks | spend with no measured gain over `high` |
 | `high` for a large pass | fewer turns and tokens per large pass | less thought where the work is hardest; measured in #393 |
-| `sonnet` for a small or a medium fix pass | less of the usage limit per token than a larger model | measured in #389; a fix pass carries out an answer the session decided, and a wrong edit costs a round |
+| `sonnet` for a small or a medium fix pass | less of the usage limit per token than a larger model, and fewer cache reads per pass than Opus at `high`: about half at a small pass, a sixth fewer at a medium one | a wrong edit costs a round; measured in #389: over 79 PRs the rounds did not clearly separate it from Opus, but on PRs under 1,000 lines it took more |
 | The session's model at a lower effort | less than the pick | a missed defect, and the round it costs |
 | `haiku` | the least of any model | not measured on this loop |
 
