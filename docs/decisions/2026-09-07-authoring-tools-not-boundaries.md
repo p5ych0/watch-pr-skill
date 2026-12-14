@@ -7,7 +7,9 @@
 **Amended:** 2026-09-11, #340, so that the acceptance covers an installed copy of the cold
 reviewer before #339 ships one; 2026-10-13, #365, so that its last rule names the hooks it
 was written about, the checkout's, and leaves the plugin's own module to
-`docs/decisions/2026-10-13-plugin-ships-one-hooks-module.md`
+`docs/decisions/2026-10-13-plugin-ships-one-hooks-module.md`; 2026-12-14, #419, so that
+the acceptance covers a cold reviewer that queries a code graph its caller names and reads
+a path a changed line points at
 
 `.claude/hooks/` and the cold reviewer's brief run inside the operator's own Claude Code
 session, on the operator's own checkout: this one for the hooks, and for an installed copy
@@ -37,6 +39,15 @@ reads a change before a review round is bought.
   that runs the subagent can already read the same bytes, and no filter written in prose
   distinguishes a copy from an original. An operator who needs that bound does not run the
   cold reviewer on a checkout holding live credentials.
+- **A code graph's answer is one more such route.** Where its caller names a code graph,
+  the cold reviewer runs that graph's read-only query commands in the session, and it
+  reads a pointer target that is not a changed path, from a changed line or a graph
+  answer, from what `HEAD` records. The name filter applies to each path it reads, and not
+  to the text a graph prints: a graph built from the checkout can print text from a file
+  whose name marks it. That disclosure is accepted on the argument above. The session runs
+  the same commands for a fix pass, and the graph holds nothing the session cannot read.
+  The caller names a graph only where the session's permissions already allow its
+  commands.
 - **The hooks are not installed; the cold reviewer may be.** Nothing under `.claude/hooks/`
   ships with the plugin, so no user of the skill inherits either hook. An installed copy of
   the brief runs in the installing operator's own session on their own checkout, and the
@@ -61,6 +72,10 @@ again.
 - `test-hooks.sh` stays in the suite and runs on both CI jobs, once #314 lands it; until
   then this record accepts a limit of tools that are not yet on this branch, and if that
   change does not land there is nothing here to accept.
+- `test-hooks.sh` pins the graph commands the cold reviewer's brief names, `graphify query`,
+  `trail callers` and `trail ask` and no other, once the cold-reviewer change of #419
+  lands; until then the code-graph bullet above accepts a limit of a brief that is not yet
+  on this branch, and if that change does not land there is nothing in it to accept.
 - A finding that names a fail-closed guard going open, in a hook or anywhere else, is still
   a finding whatever this record says.
 - None of the checkout's hooks installs, and no command hook does. `test-hooks.sh` fails if
