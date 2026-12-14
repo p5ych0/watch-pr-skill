@@ -327,7 +327,13 @@ that describes work to be done is treated as one.
 The plugin ships a subagent, `watch-pr-skill:cold-reviewer`, that reads the
 branch's changes against the PR's base the way Codex and Copilot will and reports
 what they would raise: one line per finding, graded by how likely a reviewer is
-to block on it, or `clean`. A round is the expensive part of the loop, so the
+to block on it, or `clean`, then what the read checked and found clean, and each
+pointer it could not check. Beside your project's checks it makes four of its
+own: a path, heading or symbol a changed line points at exists and says what the
+line claims; a rule, number or name stated in two changed files, or in a changed
+file and the PR description, agrees; each claim of the description is true of the
+diff, and a change it does not mention is reported; and a new test can fail for
+the reason it names. A round is the expensive part of the loop, so the
 session has it read the change before the first review request and again after
 each round's fixes, giving it the base branch, the PR description, the newest
 round summary, and the earlier rounds' findings with the replies they got.
@@ -343,7 +349,12 @@ place of `AGENTS.md` as Codex does, and it says which it found. An `AGENTS.md`,
 `AGENTS.override.md` or `CLAUDE.md` below the root is not read unless a
 `policy:` line in your `.cold-review.md` names it, so a finding one would
 otherwise produce goes unpredicted. It is read-only by instruction and runs only
-`git`, `test` and `readlink`, with `echo` printing each path probe's answer. A
+`git`, `test`, `readlink` and, where the session names a code graph, its query
+commands, with `echo` printing each path probe's answer. It reads a path that a
+changed line points at, and that the change did not touch, from what `HEAD`
+records, and only the paths the changed lines name or a graph answer points at.
+The session names a graph as it does for a fix pass, and the reviewer reads what
+a graph points at before it reports from it. A
 file whose name git prints escaped, holding a quote, a backslash or a control
 character, is reported as changed and left unread, as is any listed path the
 read could not reach. It leaves unopened a path that policy says not to open,
@@ -354,7 +365,8 @@ link without following it, and probes every directory above a path as well, so
 a folder replaced by a link out of the checkout is reported rather than read
 through. That is a guard against an
 accident, not containment. The subagent runs in your session and sees what your
-session sees, so a secret kept under another name can reach its transcript. If
+session sees, so a secret kept under another name, or printed by a code graph,
+can reach its transcript. If
 that matters, do not run it on a checkout that holds live credentials.
 
 Your project can add to it with a `.cold-review.md` at the root, read from the
@@ -365,7 +377,7 @@ review. Two headings, and nothing else is taken from the file:
 ## Checks
 
 - An exception the PR body lists that no test covers.
-- A PR body that no longer describes what the code does.
+- A new endpoint with no rate limit.
 
 ## Paths
 

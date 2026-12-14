@@ -221,13 +221,69 @@ a b: present"
     [ "$project" -eq 0 ] && pass "…and a project's own checks and paths are read from .cold-review.md, bounded to what it may add"
     if [ "$policy" -eq 0 ]; then
         shows="$(grep -oE 'git( [^` ]+)* show [^`]*' "$BRIEF")"
-        [ "$(sort -u <<<"$shows")" = 'git show <base>:<path>' ] \
-            && pass "…and it reads whichever policy files the base has, through one git show that names no fixed file" \
-            || die "the brief's git show is not exactly git show <base>:<path>, so it can name a file a consuming project lacks: $shows"
+        [ "$(LC_ALL=C sort -u <<<"$shows")" = "$(LC_ALL=C sort -u <<<"git show <base>:<path>
+git show 'HEAD:<path>'")" ] \
+            && pass "…and it reads whichever policy files the base has, and a pointer's target at HEAD, through git shows that name no fixed file" \
+            || die "the brief's git show is not exactly git show <base>:<path> and git show 'HEAD:<path>', so it can name a file a consuming project lacks: $shows"
     fi
     grep -qF 'reads each it lists' "$BRIEF" \
         && die "the brief reads every listed policy file, so an AGENTS.md that a non-empty override replaces is read too" \
         || pass "…and the wording that read every listed policy file, a replaced AGENTS.md included, is gone"
+    pointer=0
+    for s in 'Check the targets that the changed lines name, and no others, except a file a graph answer points at.' 'A target that is a changed path is read as above.' 'Drop a trailing `/` from each other target.' 'Read only an entry whose printed path is the target as named.' "Read it by \`git show 'HEAD:<path>'\`, quoted the same way, only where its mode is \`100644\` or \`100755\` and neither the policy nor the secrets rule marks it" 'Both read what `HEAD` records, so neither follows a link.' 'a name the listing prints C-escaped is left unread' 'A target the listing does not print is a finding only where the line claims that the path is in this repository.' 'Otherwise, as for a generated or ignored file, a path in another repository or a path under a link, name it unchecked with the reason.' 'Name each target you could not check, and why, as unchecked.'; do
+        grep -qF -- "$s" <<<"$fb" || { die "the brief no longer checks a pointer's target bounded and at HEAD: $s"; pointer=1; }
+    done
+    [ "$pointer" -eq 0 ] && pass "…and it checks only the targets the changed lines name, at HEAD under the same rules, naming each it could not check"
+    pl="$(grep -m1 -oE 'git( [^ `]+)* ls-tree [^`]*-- '\''<path>'\'' …' "$BRIEF")" || pl=
+    pr="$tmp/pointer"
+    if git init -q "$pr" && mkdir "$pr/d" && : > "$pr/d/x" && : > "$pr/doc.md" && : > "$pr/a*" && : > "$pr/ab" \
+        && : > "$pr/café.md" && : > "$pr/q\"x.md" && ln -s d "$pr/ln" && git -C "$pr" add -A \
+        && git -C "$pr" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -m p; then
+        psuf=" '<path>' …"
+        read -r -a lw <<<"${pl%"$psuf"}"
+        read -r -a pp <<<"${pre:-}"
+        pts=('doc.md' 'ln' 'ln/x' 'missing' 'a*' 'd/' 'café.md' 'q"x.md')
+        # The brief's own steps around its listing, applied only where its text still states them.
+        if grep -qF 'Drop a trailing `/` from each other target.' <<<"$fb"; then
+            for i in "${!pts[@]}"; do pts[$i]="${pts[$i]%/}"; done
+        fi
+        exact=0; grep -qF 'Read only an entry whose printed path is the target as named.' <<<"$fb" && exact=1
+        praw=""; plisted=""; tab="$(printf '\t')"
+        [ -n "$pl" ] && [ "${lw[0]:-}" = git ] && [ "${lw[${#lw[@]}-1]}" = -- ] \
+            && [ "${pp[1]:-}" = git ] && [ "${pp[3]:-}" = '<that' ] && [ "${pp[4]:-}" = 'root>' ] \
+            && pp=("${pp[@]:0:3}" "$pr" "${pp[@]:5}") \
+            && praw="$(env GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "${pp[@]}" "${lw[@]:1}" "${pts[@]}")" \
+            && plisted="$(while IFS= read -r line; do
+                    pm="${line%% *}"; pt_path="${line#*"$tab"}"; keep=1
+                    if [ "$exact" -eq 1 ]; then keep=0; for t in "${pts[@]}"; do [ "$pt_path" = "$t" ] && keep=1; done; fi
+                    if [ "$keep" -eq 1 ]; then printf '%s %s\n' "$pm" "$pt_path"; fi
+                done <<<"$praw")" \
+            && [ "$plisted" = '100644 a*
+100644 café.md
+040000 d
+100644 doc.md
+120000 ln' ] \
+            && pass "…and the brief's own prefix and pointer listing, run on a file, a directory named with a trailing slash, a link, a path under it, a missing path, a glob, a name above 0x7f and a quoted name, read the directory as itself and nothing under it or the link, and leave the C-escaped name out" \
+            || die "the brief's pointer listing ($pl under $pre) kept '$plisted' from '$praw'"
+    else
+        die "the repository with a linked directory was not built"
+    fi
+    graph=0
+    for s in "Where the caller's prompt names a code graph, you may ask it for callers and impact, through these commands only." "\`graphify query '<question>' --graph '<g>' --budget 2000\`" 'with `<g>` for `<that root>/graphify-out/graph.json`' 'Each question, symbol and path is one shell word, quoted as in the probe.' 'A graph locates code and proves nothing: read what it points at as a pointer target is read, under the same rules, before you report from it.' 'A graph query that fails or is refused is reported, and the read goes on without it.' 'stop rather than review a part, except a graph query, as below.'; do
+        grep -qF -- "$s" <<<"$fb" || { die "the brief no longer bounds the code graph to the caller's word, read-only, proving nothing: $s"; graph=1; }
+    done
+    [ "$graph" -eq 0 ] && pass "…and it queries a code graph only where the caller names one, reads what it points at before reporting, and goes on where a query fails"
+    gc="$(grep -oE '(graphify|trail) [a-z]+' "$BRIEF" | LC_ALL=C sort -u)" || gc=
+    [ "$gc" = "$(LC_ALL=C sort <<<'graphify query
+trail ask
+trail callers')" ] \
+        && pass "…through the graph commands a fix pass is pointed at and no other" \
+        || die "the brief names a graph command other than graphify query and trail callers, ask: $gc"
+    checks=0
+    for s in 'Beside the project'"'"'s checks, make four of your own. **Pointers**, as above.' '**Consistency**: a rule, a number or a name that two changed files state, or that a changed file and the PR body state, agrees; a finding names both places.' '**The PR body against the diff**: each claim of the body is true of the diff, and a change the body does not mention is a finding.' '**Tests**: a new test can fail for the reason it names.' 'against the goal the PR body states, your four checks and the project'"'"'s own checks, and nothing else.' 'After the findings, or after `clean`, list each area the read checked and found clean: a changed file, one of your four checks or a project check. Then list each pointer you named as unchecked.'; do
+        grep -qF -- "$s" <<<"$fb" || { die "the brief no longer makes its four checks or reports what it covered: $s"; checks=1; }
+    done
+    [ "$checks" -eq 0 ] && pass "…and it makes its four checks beside the project's, and reports what it found clean and what it left unchecked"
     first() { awk -v p="$1" 'index($0, p) { print NR; exit }' "$BRIEF"; }
     [ "$(first 'git show <base>:<path>')" -lt "$(first 'git merge-base <base> HEAD')" ] 2>/dev/null \
         && pass "…and it reads that policy's contents before the merge base, so no changed path is opened before a rule that forbids it" \

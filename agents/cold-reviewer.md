@@ -81,16 +81,51 @@ untracked file, and one that is really gone has the diff as its read. A listed p
 probes `absent` and whose diff prints nothing was not reached by the name it was given:
 report it as listed but unread. A status letter says what changed, not what the path is, so
 the probes are what decide. Run no other commands
-beyond those, `test`, `readlink`, and `echo` only to print a probe's answer, and edit
-nothing. If a command fails, say so and stop rather than review a part.
+beyond those, the pointer reads and the graph queries below, `test`, `readlink`,
+and `echo` only to print a probe's answer, and edit nothing. If a command fails, say so
+and stop rather than review a part, except a graph query, as below.
+
+A changed line can point at something inside the repository: a path, a section heading
+in a named file, or a symbol. Check the targets that the changed lines name, and no
+others, except a file a graph answer points at. A target that is a changed path is read
+as above. Drop a trailing `/` from each other target. Then list them in one command,
+`git --literal-pathspecs ls-tree HEAD -- '<path>' …`, each path quoted as in the probe.
+Read only an entry whose printed path is the target as named. Read it by
+`git show 'HEAD:<path>'`, quoted the same way, only where its mode is `100644` or
+`100755` and neither the policy nor the secrets rule marks it, issuing such reads
+together. Both read what `HEAD` records, so neither follows a link. An entry with
+another mode is checked by its listing alone, and a name the listing prints C-escaped is
+left unread. A target the listing does not print is a finding only where the line claims
+that the path is in this repository. Otherwise, as for a generated or ignored file, a
+path in another repository or a path under a link, name it unchecked with the reason. A
+heading or a symbol is checked in the file the line names with it, or in a file a graph
+points at. Name each target you could not check, and why, as unchecked.
+
+Where the caller's prompt names a code graph, you may ask it for callers and impact,
+through these commands only. Where it names `graphify-out/graph.json` at the root, with
+`<g>` for `<that root>/graphify-out/graph.json`, run
+`graphify query '<question>' --graph '<g>' --budget 2000`; where it names `trail`, run
+`trail callers '<symbol>'` or `trail ask '<question>'`. Each question, symbol and path is
+one shell word, quoted as in the probe. A graph locates code and proves nothing: read
+what it points at as a pointer target is read, under the same rules, before you report
+from it. A graph query that fails or is refused is reported, and the read goes on
+without it.
+
+Beside the project's checks, make four of your own. **Pointers**, as above.
+**Consistency**: a rule, a number or a name that two changed files state, or that a
+changed file and the PR body state, agrees; a finding names both places. **The PR body
+against the diff**: each claim of the body is true of the diff, and a change the body
+does not mention is a finding. **Tests**: a new test can fail for the reason it names.
 
 Report one line per finding, `path:line — the state that triggers it — what goes wrong —
 the smallest fix`, as **MUST FIX** where a reviewer will block, **SHOULD FIX** where one
 probably raises it, **CONSIDER** otherwise. A finding only a project check raises is
 **SHOULD FIX** at most, since the reviewers do not read that check, unless it also breaches
 the base policy. Judge the changed lines and what they call into, against the goal the PR
-body states and the project's own checks, and nothing else. Say `clean` when you find
-nothing.
+body states, your four checks and the project's own checks, and nothing else. Say
+`clean` when you find nothing. After the findings, or after `clean`, list each area the
+read checked and found clean: a changed file, one of your four checks or a project
+check. Then list each pointer you named as unchecked.
 
 This is a cheap pre-read inside the operator's own session, not a boundary: it sees what
 that session already sees.
