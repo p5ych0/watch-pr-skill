@@ -270,7 +270,10 @@ Codex and Copilot will. Give it the base ref, the PR body and word that there is
 summary yet. Name the base as its `origin/…` ref, ahead of any other such ref the prompt
 carries: where the CLI runs the plugin's hooks module, it sizes the change against the
 first such ref the checkout holds. Choose the call's model and effort as step 5's
-*Choosing a subagent's model and effort* says. Fix what it names as a defect this change
+*Choosing a subagent's model and effort* says. Point it at a code graph where the checkout
+holds one, as step 5's bullet of that name says for a fix pass, and only where the
+session's permissions already allow the command: name `graphify-out/graph.json` or
+`trail`, and the brief gives the commands. Fix what it names as a defect this change
 introduced, handing the edits over as step 5 describes, committing, running 5a and pushing
 before the request, and file the rest as issues. It is a pre-read, not a gate:
 nothing refuses when it is skipped, and its findings are not a reviewer's.
@@ -481,7 +484,7 @@ Then, in this order:
 2. **run the self-check — 5a — and fix what it finds**, before anything leaves the machine;
 3. **have the cold reviewer read the round's fixes**, as before the first request, now
    also given the newest round summary and each earlier finding with the reply it got,
-   marked as a fix pass's are; fix what it names as a defect the change introduced, handing
+   marked as a fix pass's are, and pointed at a code graph as in step 1; fix what it names as a defect the change introduced, handing
    the edits over as above, commit as in 1, run 5a again, and write what the fix changed
    into the round summary;
 4. **check the round boundary — step 6.** All three precede the push: with automatic review

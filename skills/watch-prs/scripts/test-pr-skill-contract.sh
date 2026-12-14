@@ -110,6 +110,12 @@ hasf 'watch-pr-skill:cold-reviewer' && hasf 'It is a pre-read, not a gate: nothi
 hasf 'committing, running 5a and pushing before the request' && hasf 'commit as in 1, run 5a again' \
     && pass "…and its fixes are committed as the round's own are, self-checked, and pushed before the request they precede" \
     || die "a cold-read fix can reach a request unpushed, unchecked, or without the Copilot-phase trailer"
+hasf "Point it at a code graph where the checkout holds one, as step 5's bullet of that name says for a fix pass, and only where the session's permissions already allow the command: name \`graphify-out/graph.json\` or \`trail\`, and the brief gives the commands." \
+    && before '**Before the first request, have the cold reviewer read the change**' "holds one, as step 5's bullet of that name says for a fix pass" \
+    && before "holds one, as step 5's bullet of that name says for a fix pass" '## 2. Request the review' \
+    && hasf "marked as a fix pass's are, and pointed at a code graph as in step 1;" \
+    && pass "…and both cold reads are pointed at a code graph as a fix pass is, only where the session's permissions allow its command" \
+    || die "a cold read is not pointed at a code graph, or is pointed at one the session's permissions do not allow"
 before 'pr-close-round.sh gate N' 'resolveReviewThread' \
     && before 'resolveReviewThread' 'pr-close-round.sh post N' \
     && pass "gate, then the thread replies, then post" || die "the round-closing order is wrong"
@@ -1162,6 +1168,10 @@ if [ -f "$README" ]; then
     grep -qF -- "Where your checkout holds a code graph built by \`graphify\` or \`trail\`, at \`graphify-out/graph.json\` or \`graft/.graph/wiring.json\` from its root, the session tells the subagent to query it for callers before it searches by hand, where the session's permissions already allow the command and, for \`trail\`, where the session's own directory is inside the checkout; where it holds neither, or holds one git shows as untracked, the session mentions once per session that one could cut the cost, its output ignored by git. The plugin installs neither." <<<"$_grflat" \
         && pass "…and README's code-graph passage is the text the test pins" \
         || die "README's code-graph passage is not the text the test pins"
+    { grep -qF -- 'or `clean`, then what the read checked and found clean, and each pointer it could not check. Beside your project'\''s checks it makes four of its own:' <<<"$_grflat" \
+        && grep -qF -- 'runs only `git`, `test`, `readlink` and, where the session names a code graph, its query commands, with `echo` printing each path probe'\''s answer. It reads a path that a changed line points at, and that the change did not touch, from what `HEAD` records, and only the paths the changed lines name or a graph answer points at. The session names a graph as it does for a fix pass, and the reviewer reads what a graph points at before it reports from it.' <<<"$_grflat"; } \
+        && pass "…and README says the cold reviewer reports what it covered, makes its own four checks, reads pointer targets at HEAD and queries a graph the session names" \
+        || die "README's account of the cold reviewer's coverage, its four checks, its pointer reads or its graph queries drifted"
 fi
 
 # ── the accepted merge-mode limitation is recorded on the base ref ────────

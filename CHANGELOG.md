@@ -1,5 +1,44 @@
 # Changelog
 
+## [2.17.3] — 2026-12-14
+
+- **The cold reviewer checks pointers, consistency, the PR body and new tests, may query a
+  code graph its caller names, and reports what it covered.** The brief ran only `git`,
+  `test`, `readlink` and `echo` and read only the base's policy files and the changed
+  files, so it could not ask a graph for callers or confirm that a path a changed line
+  names exists. Its report was one line per finding or `clean`, which did not say what it
+  had checked. A host project could add these points only as `## Checks` lines in its
+  `.cold-review.md`: such a line caps its finding at SHOULD FIX, and it cannot widen
+  what the read may open or run. The brief now checks each target that the changed lines
+  name, and no others except a file a graph points at: a path, a heading in a named
+  file, or a symbol. It drops a trailing `/` from a target, lists the targets the change
+  did not touch with `git --literal-pathspecs ls-tree HEAD`, and reads only an entry whose
+  printed path is the target, a regular file, with `git show 'HEAD:<path>'` under the
+  policy and secrets rules. Neither command follows a link. A C-escaped name is left
+  unread. A target `HEAD` lacks is a finding only where the line claims it is in the
+  repository; a generated or ignored file, a path in another repository or one under a
+  link is named as unchecked with the reason, as is any other target the read could not
+  check. Where the caller's prompt
+  names a code graph, the brief runs the commands a fix pass is pointed at: `graphify
+  query` against `<root>/graphify-out/graph.json`, or `trail callers` or `trail ask`, with
+  each question as one shell word. It reads what a graph points at before it reports from
+  it, and a failed query is reported and does not stop the read. Beside the project's checks it
+  makes four of its own: pointers, the consistency of a rule, number or name between two
+  changed files or a changed file and the PR body, each claim of the body against the
+  diff, and a new test that can fail for the reason it names. After the findings or
+  `clean`, it lists each area it found clean and each pointer it left unchecked. The cap
+  on a project-only check does not change. `SKILL.md` step 1 and step 5's cold read point
+  the reviewer at a graph as step 5 points a fix pass, only where the session's
+  permissions allow the command. `docs/decisions/2026-09-07-authoring-tools-not-boundaries.md`
+  accepts a graph's answer as one more disclosure route. README's § The cold reviewer
+  describes the report, the four checks, the pointer reads and the graph, and its
+  `## Checks` example no longer shows a check the reviewer now makes itself.
+  `test-hooks.sh` pins the new paragraphs, the graph command set, and the two `git show`
+  forms. It runs the brief's own command prefix and pointer listing on a
+  directory named with a trailing `/`, a link, a path under it, a missing path, a glob, a
+  name above 0x7f and a quoted name. `test-pr-skill-contract.sh` pins the hand-over in steps 1 and 5 and
+  the README text.
+
 ## [2.17.2] — 2026-10-27
 
 - **A watch lasts ten minutes, and a reviewer that does not answer two in a row is
