@@ -90,6 +90,10 @@ async function changed($: EngineInterface, prompt: string): Promise<Size | undef
   return undefined
 }
 
+async function modeOf($: EngineInterface): Promise<string | undefined> {
+  return (await $.state.get({ plugin: 'engine', key: 'mode' })).value
+}
+
 function stated(kind: Kind, description: string): Size | undefined {
   const [, word, digits] = (kind === 'implement' ? PLANNED : STATED).exec(description) ?? []
   const tier = word?.toLowerCase()
@@ -150,7 +154,14 @@ export const register: Register = (on, options) => {
     }
 
     const chosen = pick.model === undefined ? `${pick.effort} effort` : `${pick.model} at ${pick.effort} effort`
-    $.ui.log(`${$.plugin.name}: ${rung.name}, ${size.text} (${tier}): ${chosen}`)
+    const sized = `${$.plugin.name}: ${rung.name}, ${size.text} (${tier})`
+    // Auto mode refuses a call this hook rewrites and runs one its caller set, so the pick goes back in words.
+    if ((await modeOf($).catch(() => undefined)) === 'auto') {
+      const values = pick.model === undefined ? `effort: '${pick.effort}'` : `model: '${pick.model}' and effort: '${pick.effort}'`
+      $.ui.log(`${sized}: ${chosen}, sent back to the caller in auto mode`)
+      return { deny: `${sized}: auto mode refuses a call this hook rewrites. Send the same call again with ${values} set and without ' (plugin pick)'.` }
+    }
+    $.ui.log(`${sized}: ${chosen}`)
     return next({ ...e, ...pick })
   })
 }

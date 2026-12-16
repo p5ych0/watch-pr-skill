@@ -884,6 +884,12 @@ Enact the answer on the call. For a, d, e, f or g, end the description with
 leaves a call that sets either as it was made, and leaves a cold read on a tree holding
 untracked files unsized, so a) and a trusted pass run there as the session made the call.
 
+**In the permission mode `auto`** the engine refuses a call the hooks module rewrites, so
+the module refuses a marked call it can size and names its pick in the reason. Send the same
+call again with exactly the values the reason names, and without
+` (plugin pick)`: the module leaves that call as it was made. Do not count the refusal as a
+failed pass.
+
 **Where the operator has trusted the picks**, for this session, or always, which setup'\''s
 record shows as `picks=trusted`, ask nothing and mark the call.
 

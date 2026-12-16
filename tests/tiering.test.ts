@@ -22,7 +22,12 @@ function stage(on: On) {
     logs: string[]
     git: string[][]
     bounds: (number | undefined)[]
-  } = { numstat: undefined, untracked: '', diffFails: false, refs: ['HEAD', 'main'], unrelated: [], broken: [], seen: [], logs: [], git: [], bounds: [] }
+    mode: string
+    modeFails: boolean
+  } = { numstat: undefined, untracked: '', diffFails: false, refs: ['HEAD', 'main'], unrelated: [], broken: [], seen: [], logs: [], git: [], bounds: [], mode: 'default', modeFails: false }
+  on('state.get', { plugin: 'engine', key: 'mode' }, () =>
+    staged.modeFails ? { deny: 'the engine serves no mode' } : { value: { value: staged.mode, version: 1 } },
+  )
   on('process.run', ($, e) => {
     staged.git.push([...e.argv])
     staged.bounds.push(e.init?.timeoutMs)
@@ -526,7 +531,7 @@ test(
   },
 )
 
-test('no call is refused: sized, unsized, unmarked, set by its caller or unrelated, each reaches the tool once', async ($, on) => {
+test('outside auto mode no call is refused: sized, unsized, unmarked, set by its caller or unrelated, each reaches the tool once', async ($, on) => {
   const staged = stage(on)
   const answers = []
   staged.numstat = '10\t0\ta.sh\n'
@@ -545,4 +550,81 @@ test('no call is refused: sized, unsized, unmarked, set by its caller or unrelat
   answers.push(await $.tool.call({ tool: 'Agent', description: 'Explore', prompt: 'Look around.' }))
   expect(answers.map(answer => answer.deny)).toEqual(Array(12).fill(undefined))
   expect(staged.seen.length).toBe(12)
+})
+
+test(
+  'in auto mode a marked call it can size is refused, with the values to send again in the reason, and never reaches the tool',
+  { options: { fixLarge: 'fable/max' } },
+  async ($, on) => {
+    const staged = stage(on)
+    staged.mode = 'auto'
+    staged.numstat = '10\t0\ta.sh\n'
+    const answers = [
+      await $.tool.call(implement('implement: medium (plugin pick)')),
+      await $.tool.call(fix('review-fix: large, 2 findings (plugin pick)')),
+      await $.tool.call(review()),
+    ]
+    expect(answers.map(answer => answer.deny)).toEqual([
+      "watch-pr-skill: implementation, tier named by the session (medium): auto mode refuses a call this hook rewrites. Send the same call again with effort: 'high' set and without ' (plugin pick)'.",
+      "watch-pr-skill: review fix, tier named by the session (large): auto mode refuses a call this hook rewrites. Send the same call again with model: 'fable' and effort: 'max' set and without ' (plugin pick)'.",
+      "watch-pr-skill: cold review, 10 changed lines in 1 file (small): auto mode refuses a call this hook rewrites. Send the same call again with effort: 'medium' set and without ' (plugin pick)'.",
+    ])
+    expect(staged.seen).toEqual([])
+    expect(staged.logs).toEqual([
+      'implementation, tier named by the session (medium): high effort, sent back to the caller in auto mode',
+      'review fix, tier named by the session (large): fable at max effort, sent back to the caller in auto mode',
+      'cold review, 10 changed lines in 1 file (small): medium effort, sent back to the caller in auto mode',
+    ])
+  },
+)
+
+test('in auto mode an unmarked call, one that sets its own effort, and one it cannot size reach the tool as called', async ($, on) => {
+  const staged = stage(on)
+  staged.mode = 'auto'
+  const answers = [
+    await $.tool.call(implement('implement: large')),
+    await $.tool.call({ ...implement('implement: large'), effort: 'xhigh' }),
+    await $.tool.call({ ...implement('implement: large (plugin pick)'), effort: 'xhigh' }),
+    await $.tool.call(implement('implement: the parser (plugin pick)')),
+    await $.tool.call(review()),
+  ]
+  expect(answers.map(answer => answer.deny)).toEqual(Array(5).fill(undefined))
+  expect(staged.seen).toStrictEqual([
+    { model: undefined, effort: undefined },
+    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: undefined },
+    { model: undefined, effort: undefined },
+  ])
+  expect(staged.logs).toEqual([
+    'implementation left as called, not marked for a plugin pick',
+    'implementation left as called, the call sets its own model or effort',
+    'implementation left as called, the call sets its own model or effort',
+    'implementation left as called, its size could not be measured',
+    'cold review left as called, its size could not be measured',
+  ])
+})
+
+test('in any other mode a marked call it can size is rewritten, as it is where the mode cannot be read', async ($, on) => {
+  const staged = stage(on)
+  const answers = []
+  for (const mode of ['default', 'acceptEdits', 'Auto']) {
+    staged.mode = mode
+    answers.push(await $.tool.call(implement('implement: large (plugin pick)')))
+  }
+  staged.modeFails = true
+  answers.push(await $.tool.call(implement('implement: small (plugin pick)')))
+  expect(answers.map(answer => answer.deny)).toEqual(Array(4).fill(undefined))
+  expect(staged.seen).toStrictEqual([
+    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'medium' },
+  ])
+  expect(staged.logs).toEqual([
+    'implementation, tier named by the session (large): xhigh effort',
+    'implementation, tier named by the session (large): xhigh effort',
+    'implementation, tier named by the session (large): xhigh effort',
+    'implementation, tier named by the session (small): medium effort',
+  ])
 })
