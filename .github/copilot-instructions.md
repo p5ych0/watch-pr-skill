@@ -164,7 +164,10 @@ impact, and a concrete fix or test. Prefer no finding over speculation.
   `.claude-plugin/plugin.json` ships `ask`, and the hooks module acts only on an Agent
   call the session marked `(plugin pick)`. A rung default other than `ask`, or any pick
   applied to an Agent call the session did not mark `(plugin pick)` or that sets its own
-  `model` or `effort`, is a finding.
+  `model` or `effort`, is a finding. In the permission mode `auto` the engine refuses a call a
+  hook rewrites, so there the module refuses a marked call it can size and names its pick in
+  the reason, and the session sends the same call again with those values and no mark. A
+  refusal of any other call, or in any other mode, is a finding.
 - **A question before a review or a merge adds a choice and lifts nothing.** In an
   attended session `SKILL.md` asks before each review request and before the merge gate,
   and offers to always use the flow, which takes the **Unattended:** answers. A question
@@ -511,19 +514,22 @@ finding. The accepted records:
   finding. Where one ships, it runs in every installing session and rewrites `model` and
   `effort` on an Agent call, so it fails open: a hook that throws, a module a later CLI no
   longer loads, a call it cannot size, a call the session did not mark or that sets its own
-  model or effort, each leaves the call as its caller made it, and a request that it fail
-  closed is not a finding. The suite pins its shape and cannot run it; its own cases run
+  model or effort, each leaves the call as its caller made it, a mode it cannot read is
+  not `auto`, and a request that it fail closed is not a finding. In the permission mode
+  `auto` it answers a marked call it can size with its one deny, whose reason names the
+  pick, in place of the rewrite that mode refuses. The suite pins its shape and cannot run it; its own cases run
   under `claude plugin test`. Removing any of these bounds is a finding: `hooks/` holds
   `hooks.json` and the one module it names and
   nothing else, none of them a link; `hooks.json` is exactly an empty `hooks` record and
   one `modules` entry, the empty record being what a CLI that predates function hooks
   validates; the module registers one hook, `tool.call` for `Agent`, names nothing under
-  `.claude/` and holds no `deny` in its text. `test-hooks.sh` asks these of the module's
+  `.claude/` and holds at most one `deny` in its text, spelled `return { deny: `, beside
+  a read of the engine's mode and a comparison `=== 'auto'`. `test-hooks.sh` asks these of the module's
   text and parses nothing: the registrar's name appears twice, where it is received and
   where it is called, and a spelling that walks past a question, or one it over-reports, is
   not a finding against the fixture, while a second registration by any spelling is a
-  finding against the module. That it refuses no call is held by its own cases, not by the
-  suite, and a hook that refuses one is a finding. A second module, a
+  finding against the module. That it refuses only that call, and only in auto mode, is held by
+  its own cases, not by the suite, and a hook that refuses any other is a finding. A second module, a
   second hook, a hook on any other event, a command hook by any route, or a decision of the
   loop moved out of a helper into the module, is outside the record and is a finding.
 

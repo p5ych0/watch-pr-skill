@@ -19,7 +19,9 @@ ships_only_the_module() {
             && mod="$dir/$(jq -r '.modules[0]' "$dir/hooks.json")" && [ -f "$mod" ] && [ ! -L "$mod" ] \
             && [ "$(find "$dir/" -mindepth 1 | wc -l)" -eq 2 ] \
             && [ "$(tr -c '[:alnum:]_$' '\n' < "$mod" | grep -cx 'on')" -eq 2 ] && grep -qF "on('tool.call', { tool: 'Agent' }" "$mod" \
-            && ! grep -q 'deny' "$mod" && ! grep -qF '.claude/' "$mod" || return 1
+            && { ! grep -q 'deny' "$mod" || { [ "$(grep -o 'deny' "$mod" | wc -l)" -eq 1 ] && grep -qF 'return { deny: ' "$mod" \
+                && grep -qF "\$.state.get({ plugin: 'engine', key: 'mode' })" "$mod" && grep -qF "=== 'auto'" "$mod"; }; } \
+            && ! grep -qF '.claude/' "$mod" || return 1
     fi
     jq -e 'has("hooks") | not' "$1/.claude-plugin/plugin.json" >/dev/null \
         && jq -e 'all(.plugins[]; has("hooks") | not)' "$1/.claude-plugin/marketplace.json" >/dev/null \
@@ -42,7 +44,7 @@ mkdir -p "$tmp/root-dir/hooks" "$tmp/root-unread/.claude-plugin"
 printf '{"name":"p","hooks":"./h.json"}\n' > "$tmp/root-plugin/.claude-plugin/plugin.json"
 printf '{"plugins":[{"name":"p","source":"./","hooks":{}}]}\n' > "$tmp/root-market/.claude-plugin/marketplace.json"
 printf -- '---\nname: s\nhooks:\n  Stop: []\n---\n' > "$tmp/root-skill/skills/s/SKILL.md"
-for d in module command bare key two outside newline missing modlink jsonlink extra second oneline spaced alias other refuse checkout; do stage_module "$tmp/root-$d"; done
+for d in module command bare key two outside newline missing modlink jsonlink extra second oneline spaced alias other refuse checkout denyauto twodeny denyform noread notauto; do stage_module "$tmp/root-$d"; done
 ln -s "$tmp/root-module/hooks" "$tmp/root-link/hooks"
 printf '{ "hooks": { "Stop": [] }, "modules": ["./tiering.ts"] }\n' > "$tmp/root-command/hooks/hooks.json"
 printf '{ "modules": ["./tiering.ts"] }\n' > "$tmp/root-bare/hooks/hooks.json"
@@ -62,11 +64,21 @@ printf "export const register = on => {\n  on('tool.call', { tool: 'Agent' }, (\
 printf "export const register = on => {\n  on('prompt.submit', (\$, e, next) => next(e))\n}\n" > "$tmp/root-other/hooks/tiering.ts"
 printf "export const refusal = { deny: 'no' }\n" >> "$tmp/root-refuse/hooks/tiering.ts"
 printf "export const hook = '.claude/hooks/pre-push.sh'\n" >> "$tmp/root-checkout/hooks/tiering.ts"
+printf '%s\n' "export const register = on => {" "  on('tool.call', { tool: 'Agent' }, async (\$, e, next) => {" \
+    "    if ((await \$.state.get({ plugin: 'engine', key: 'mode' })).value === 'auto') return { deny: 'resend' }" "    return next(e)" "  })" "}" \
+    > "$tmp/root-denyauto/hooks/tiering.ts"
+cp "$tmp/root-denyauto/hooks/tiering.ts" "$tmp/root-twodeny/hooks/tiering.ts" || die "the twodeny decoy was not written"
+printf "export const also = () => { return { deny: 'no' } }\n" >> "$tmp/root-twodeny/hooks/tiering.ts"
+sed "s/return { deny: /e.refusal = { deny: /" "$tmp/root-denyauto/hooks/tiering.ts" > "$tmp/root-denyform/hooks/tiering.ts" || die "the denyform decoy was not written"
+sed "s/(await \\$.state.get({ plugin: 'engine', key: 'mode' })).value/e.description/" "$tmp/root-denyauto/hooks/tiering.ts" > "$tmp/root-noread/hooks/tiering.ts" || die "the noread decoy was not written"
+sed "s/=== 'auto'/!== 'auto'/" "$tmp/root-denyauto/hooks/tiering.ts" > "$tmp/root-notauto/hooks/tiering.ts" || die "the notauto decoy was not written"
 ships_only_the_module "$tmp/root-clean" && pass "a plugin root with no hook route passes the install check" \
     || die "the install check refuses a plugin root that ships no hook"
 ships_only_the_module "$tmp/root-module" && pass "…and so does one whose only hook route is the one module, beside an empty command-hook record" \
     || die "the install check refuses the module docs/decisions/2026-10-13-plugin-ships-one-hooks-module.md bounds"
-for d in dir plugin market skill unread link command bare key two outside newline missing modlink jsonlink extra second oneline spaced alias other refuse checkout; do
+ships_only_the_module "$tmp/root-denyauto" && pass "…and so does a module whose one deny answers the engine's auto mode" \
+    || die "the install check refuses the one deny docs/decisions/2026-10-13-plugin-ships-one-hooks-module.md admits"
+for d in dir plugin market skill unread link command bare key two outside newline missing modlink jsonlink extra second oneline spaced alias other refuse checkout twodeny denyform noread notauto; do
     ships_only_the_module "$tmp/root-$d" && die "the $d decoy passed the install check" || pass "the $d decoy fails the install check"
 done
 ships_only_the_module "$ROOT" && pass "no hook ships with the plugin but the module its record bounds, so the evasion the authoring-tools record accepts stays in this checkout" \

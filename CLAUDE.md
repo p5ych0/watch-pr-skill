@@ -159,7 +159,7 @@ history; an accepted limit is in `docs/decisions/`.
 | `scripts/test-*.sh` | The suite, one file per helper and per library. |
 | `agents/cold-reviewer.md` | The cold reviewer: reads a branch against its base the way the reviewers will, before a round is bought. |
 | `hooks/hooks.json` | Names the one hooks module, beside the empty command-hook record a build without function hooks needs. |
-| `hooks/tiering.ts` | The hooks module: sets model and effort on a cold-reviewer run, a `review-fix:` pass and an `implement:` pass marked `(plugin pick)`, from the size of the work, and gates nothing. |
+| `hooks/tiering.ts` | The hooks module: sets model and effort on a cold-reviewer run, a `review-fix:` pass and an `implement:` pass marked `(plugin pick)`, from the size of the work, or in auto mode names them in its one refusal, and gates nothing. |
 | `tests/tiering.test.ts` | The module's cases, run with `claude plugin test .`; the suite does not run them. |
 | `.claude-plugin/` | Plugin and marketplace manifests; `plugin.json` declares the module's options. |
 
