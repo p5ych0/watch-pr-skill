@@ -641,6 +641,15 @@ own model or effort is left as made and is not sized, and so is every call not
 marked `(plugin pick)`, whatever its rungs are set to, so no `git` runs for
 either.
 
+**In auto mode.** In the permission mode `auto`, Claude Code refuses an Agent
+call that a hook has rewritten, measured on 2.1.348, so there the module
+rewrites nothing. It refuses a marked call that it can size, and the reason
+names the pass, its size and the values of its pick. The session sends the
+same call again with exactly those values and without `(plugin pick)`, and
+the module leaves that call as it was made. The module refuses no other call,
+in auto mode or in any other mode. Where it cannot read the mode, it sets the
+pick on the call as in any other mode.
+
 Each kind has three rungs, and an implementation pass takes a fix pass's. The
 install asks for them, and `/plugin configure watch-pr-skill` in a session, or
 `claude plugin configure watch-pr-skill` from a shell, shows and sets them
