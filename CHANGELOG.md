@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.17.4] — 2026-12-16
+
+- **In auto mode a marked pass comes back refused with its pick in the reason, and the
+  session sends it again with those values.** In the permission mode `auto`, Claude Code
+  checks a script's code as a whole before it runs, and refuses an Agent call that a hook
+  rewrote after that check: "Permission denied for Agent: This Agent call was NOT run."
+  Measured on 2.1.348, the same call, unmarked and with its own effort set, ran, and an
+  allow rule `Agent` did not change the refusal. So every pass marked `(plugin pick)`
+  failed in auto mode, and the session fell back to setting the model and effort itself.
+  The hooks module now reads the engine's permission mode. Where it is exactly `auto`, a
+  marked call that the module can size is refused, and the reason names the pass, its size
+  and tier, and the values to send the same call again with, without the mark. The call
+  sent again sets its own values, so the module leaves it as called. The module refuses no
+  unmarked call, no call that sets its own model or effort, and no call it cannot size. In
+  any other mode, and where the mode cannot be read, it rewrites the call as before.
+  `SKILL.md` § Choosing a subagent's model and effort tells the session to send the call
+  again with exactly those values and not to count the refusal as a failed pass.
+  `docs/decisions/2026-10-13-plugin-ships-one-hooks-module.md` is amended to admit this one
+  deny, and `test-hooks.sh` now refuses a module with more than one `deny`, or with one
+  that is not `return { deny: ` beside a read of the engine's mode and `=== 'auto'`.
+  `AGENTS.md`, the Copilot copy, README's § Subagent model and effort and `CLAUDE.md`'s
+  table say the same. The module's cases stage the engine's mode through a `state.get`
+  hook.
+
 ## [2.17.3] — 2026-12-14
 
 - **The cold reviewer checks pointers, consistency, the PR body and new tests, may query a
