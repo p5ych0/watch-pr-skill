@@ -18,8 +18,9 @@ const MARKED = /\(plugin pick\)\s*$/i
 const RECOMMENDED: Record<Tier, Choice> = {
   small: { effort: 'medium' },
   medium: { effort: 'high' },
-  large: { effort: 'xhigh' },
+  large: { effort: 'high' },
 }
+const RECOMMENDED_REVIEW: Record<Tier, Choice> = { ...RECOMMENDED, large: { effort: 'xhigh' } }
 
 const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
 
@@ -110,6 +111,7 @@ export const register: Register = (on, options) => {
     small: options.fixSmall,
     medium: options.fixMedium,
     large: options.fixLarge,
+    recommended: RECOMMENDED,
   }
   const ladder = {
     review: {
@@ -119,6 +121,7 @@ export const register: Register = (on, options) => {
       small: options.reviewSmall,
       medium: options.reviewMedium,
       large: options.reviewLarge,
+      recommended: RECOMMENDED_REVIEW,
     },
     fix,
     implement: { ...fix, name: 'implementation' },
@@ -147,7 +150,7 @@ export const register: Register = (on, options) => {
 
     const tier =
       'tier' in size ? size.tier : size.count <= rung.smallMax ? 'small' : size.count >= rung.largeMin ? 'large' : 'medium'
-    const pick = chooseFor(rung[tier], RECOMMENDED[tier])
+    const pick = chooseFor(rung[tier], rung.recommended[tier])
     if (pick === undefined) {
       $.ui.log(`${$.plugin.name}: ${rung.name}, ${size.text} (${tier}): left as called, no pick chosen`)
       return next(e)

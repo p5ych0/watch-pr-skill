@@ -595,16 +595,16 @@ session's model and effort, whatever a rung is set to, and nothing about it is
 recorded on the PR.
 
 **What each choice costs and risks.** For a rung left at `ask`, the plugin's
-pick is the session's model at an effort the size sets. A defect a cold read or
-a fix pass misses costs a reviewer round, which is the expensive part of the
-loop.
+pick is the session's model at an effort the size sets, and for a large pass the
+kind too. A defect a cold read or a fix pass misses costs a reviewer round,
+which is the expensive part of the loop.
 
 | Choice | What it costs | What it risks |
 | --- | --- | --- |
 | The pick for a small pass: the session's model at `medium` | the least of the three picks | a pass its tier undersells, such as one finding that needs a redesign, gets too little thought |
-| The pick for a medium pass: the session's model at `high` | more turns and tokens than `medium` | a medium pass that needed a large one's thought |
-| The pick for a large pass: the session's model at `xhigh` | the most of the three picks | spend with no measured gain over `high` |
-| `high` for a large pass | fewer turns and tokens per large pass | less thought where the work is hardest; measured in #393 |
+| The pick for a medium pass, and for a large fix or implementation pass: the session's model at `high` | more turns and tokens than `medium` | spend with no measured gain over `medium` |
+| The pick for a large cold read: the session's model at `xhigh` | about one and a half times the turns and cache reads of `high`, and over twice the output | the gain is not proved; measured in #393 on Opus 5.5: of PRs of 200 to 999 changed lines, 76% passed Codex the first time against 41% at `high`, but the two levels ran in different weeks, and larger PRs showed no difference |
+| `xhigh` for a large fix or implementation pass | about twice the turns and output of `high`, and more than twice the cache reads | spend with no measured gain; measured in #393 on Opus 5.5: over 104 PRs the reviewer rounds were no fewer than at `high` |
 | `sonnet` for a small or a medium fix pass | less of the usage limit per token than a larger model; at the pick's effort for each size, against Opus as the session's model at `high`, about half the cache reads per small pass and a sixth fewer per medium one | a fix pass carries out an answer the session decided, and a wrong edit costs a round; measured in #389: over 79 PRs the rounds did not clearly separate it from Opus, but on PRs under 1,000 changed lines it took more rounds |
 | The session's model at a lower effort | less than the pick | a missed defect, and the round it costs |
 | `haiku` | the least of any model | not measured on this loop |
