@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.17.5] — 2026-12-24
+
+- **The plugin's pick for a large fix or implementation pass is `high` effort, no longer
+  `xhigh`.** The hooks module kept one recommendation per size for every kind of pass, so a
+  large fix or implementation pass marked `(plugin pick)` whose rung is `ask` ran at
+  `xhigh`. Measured in #393 on Opus 5.5, that took about twice the turns of `high`, medians
+  of 82 against 43 for a fix pass and 185 against 86 for an implementation pass, and over
+  104 PRs it brought no fewer reviewer rounds. The two levels ran mostly in different weeks;
+  in the one week both ran, an implementation pass took 1.4 times the turns, with the rounds
+  level. The large recommendation now depends on the kind: `high` for a fix or an
+  implementation pass, `xhigh` for a cold read. A pass run again from medium to large
+  therefore keeps `high` at `ask`, and gains only what the failed pass reported. The large
+  cold read keeps `xhigh` because, of PRs of 200 to 999 changed lines, 76% passed Codex the
+  first time against 41% at `high`. That gain is not proved, since the two levels ran in
+  different weeks and larger PRs showed no difference. The picks for small and medium
+  passes do not change, and neither does a rung the operator set. `SKILL.md` § Choosing a
+  subagent's model and effort, the description of `fixLarge` and README's § Subagent model
+  and effort name the new pick. The module's cases in `tests/tiering.test.ts` pin the large
+  pick of each kind, and `test-pr-skill-contract.sh` pins the `SKILL.md` text. Closes #393.
+
 ## [2.17.4] — 2026-12-16
 
 - **In auto mode a marked pass comes back refused with its pick in the reason, and the

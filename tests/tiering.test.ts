@@ -191,12 +191,12 @@ test('a review fix takes the tier its description names, ahead of any count', as
   expect(staged.seen).toEqual([
     { model: undefined, effort: 'medium' },
     { model: undefined, effort: 'high' },
-    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'high' },
   ])
   expect(staged.logs).toEqual([
     'review fix, tier named by the session (small): medium effort',
     'review fix, tier named by the session (medium): high effort',
-    'review fix, tier named by the session (large): xhigh effort',
+    'review fix, tier named by the session (large): high effort',
   ])
   expect(staged.git).toEqual([])
 })
@@ -208,13 +208,13 @@ test('a tier is read only where it comes first and is one of the three', async (
   await $.tool.call(fix('review-fix: the small ones (plugin pick)'))
   await $.tool.call(fix('review-fix: small-scale rewrite, 6 findings (plugin pick)'))
   expect(staged.seen).toStrictEqual([
-    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'high' },
     { model: undefined, effort: undefined },
     { model: undefined, effort: undefined },
     { model: undefined, effort: undefined },
   ])
   expect(staged.logs).toEqual([
-    'review fix, 9 findings (large): xhigh effort',
+    'review fix, 9 findings (large): high effort',
     'review fix left as called, its size could not be measured',
     'review fix left as called, its size could not be measured',
     'review fix left as called, its size could not be measured',
@@ -229,12 +229,12 @@ test('a review fix is sized by the count its description states', async ($, on) 
   expect(staged.seen).toEqual([
     { model: undefined, effort: 'medium' },
     { model: undefined, effort: 'high' },
-    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'high' },
   ])
   expect(staged.logs).toEqual([
     'review fix, 1 finding (small): medium effort',
     'review fix, 2 findings (medium): high effort',
-    'review fix, 4 findings (large): xhigh effort',
+    'review fix, 4 findings (large): high effort',
   ])
   expect(staged.git).toEqual([])
 })
@@ -247,12 +247,12 @@ test('an implementation pass takes the tier its description names', async ($, on
   expect(staged.seen).toEqual([
     { model: undefined, effort: 'medium' },
     { model: undefined, effort: 'high' },
-    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'high' },
   ])
   expect(staged.logs).toEqual([
     'implementation, tier named by the session (small): medium effort',
     'implementation, tier named by the session (medium): high effort',
-    'implementation, tier named by the session (large): xhigh effort',
+    'implementation, tier named by the session (large): high effort',
   ])
   expect(staged.git).toEqual([])
 })
@@ -526,7 +526,7 @@ test(
       await $.tool.call(review())
     }
     for (const count of [3, 4]) await $.tool.call(fix(`review-fix: ${count} findings (plugin pick)`))
-    expect(staged.seen.map(seen => seen.effort)).toEqual(['medium', 'medium', 'xhigh', 'medium', 'xhigh'])
+    expect(staged.seen.map(seen => seen.effort)).toEqual(['medium', 'medium', 'xhigh', 'medium', 'high'])
     expect(staged.logs.map(log => /\((\w+)\)/.exec(log)?.[1])).toEqual(['small', 'small', 'large', 'small', 'large'])
   },
 )
@@ -616,15 +616,15 @@ test('in any other mode a marked call it can size is rewritten, as it is where t
   answers.push(await $.tool.call(implement('implement: small (plugin pick)')))
   expect(answers.map(answer => answer.deny)).toEqual(Array(4).fill(undefined))
   expect(staged.seen).toStrictEqual([
-    { model: undefined, effort: 'xhigh' },
-    { model: undefined, effort: 'xhigh' },
-    { model: undefined, effort: 'xhigh' },
+    { model: undefined, effort: 'high' },
+    { model: undefined, effort: 'high' },
+    { model: undefined, effort: 'high' },
     { model: undefined, effort: 'medium' },
   ])
   expect(staged.logs).toEqual([
-    'implementation, tier named by the session (large): xhigh effort',
-    'implementation, tier named by the session (large): xhigh effort',
-    'implementation, tier named by the session (large): xhigh effort',
+    'implementation, tier named by the session (large): high effort',
+    'implementation, tier named by the session (large): high effort',
+    'implementation, tier named by the session (large): high effort',
     'implementation, tier named by the session (small): medium effort',
   ])
 })

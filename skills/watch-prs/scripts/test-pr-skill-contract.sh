@@ -866,8 +866,9 @@ reports, small up to 60 and large from 200 changed lines by default, bounds
 `/plugin configure` can move. Offer these, each with one line on what it costs or risks:
 
 - **a)** the plugin'\''s pick for that size: the rung the operator configured, or where it is
-  left at `ask`, the session'\''s model at `medium`, `high` or `xhigh` effort by size;
-  `/plugin configure watch-pr-skill` shows which;
+  left at `ask`, the session'\''s model at `medium` effort for a small pass and `high` for a
+  larger one, or `xhigh` for a large cold read; `/plugin configure watch-pr-skill` shows
+  which;
 - **b)** the session'\''s model at a named effort;
 - **c)** a lighter model at a named effort;
 - **d)** trust the plugin'\''s picks for the rest of this session;
