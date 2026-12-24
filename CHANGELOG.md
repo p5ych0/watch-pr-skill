@@ -7,9 +7,12 @@
   large fix or implementation pass marked `(plugin pick)` whose rung is `ask` ran at
   `xhigh`. Measured in #393 on Opus 5.5, that took about twice the turns of `high`, medians
   of 82 against 43 for a fix pass and 185 against 86 for an implementation pass, and over
-  104 PRs it brought no fewer reviewer rounds. The large recommendation now depends on the
-  kind: `high` for a fix or an implementation pass, `xhigh` for a cold read. The large cold
-  read keeps `xhigh` because, of PRs of 200 to 999 changed lines, 76% passed Codex the
+  104 PRs it brought no fewer reviewer rounds. The two levels ran mostly in different weeks;
+  in the one week both ran, an implementation pass took 1.4 times the turns, with the rounds
+  level. The large recommendation now depends on the kind: `high` for a fix or an
+  implementation pass, `xhigh` for a cold read. A pass run again from medium to large
+  therefore keeps `high` at `ask`, and gains only what the failed pass reported. The large
+  cold read keeps `xhigh` because, of PRs of 200 to 999 changed lines, 76% passed Codex the
   first time against 41% at `high`. That gain is not proved, since the two levels ran in
   different weeks and larger PRs showed no difference. The picks for small and medium
   passes do not change, and neither does a rung the operator set. `SKILL.md` § Choosing a
